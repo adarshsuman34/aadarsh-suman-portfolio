@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081427">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%278%27%20fill=%27%23152a4b%27/%3E%3Cpath%20d=%27M8%2024l8-16%208%2016m-13-5h10%27%20fill=%27none%27%20stroke=%27%23f3d9a8%27%20stroke-width=%273%27/%3E%3C/svg%3E">
+  <title>Projects | A.Suman</title>
+  <script src="../portfolio.js?v=monochrome-title"></script>
+  <link rel="stylesheet" href="../portfolio.css?v=monochrome-title">
+</head>
+<body class="scene-page--projects">
+  <main class="hero" id="home">
+    <img class="scene scene--night" src="../Night%20theme.png" alt="" fetchpriority="high">
+    <img class="scene scene--day" src="../Day%20theme.png" alt="">
+
+    <div class="sunset" aria-hidden="true" hidden>
+      <img class="scene sunset-cover" src="../Day%20theme.png" alt="">
+      <div class="sunset-glow"></div>
+      <div class="setting-sun"></div>
+    </div>
+
+    <div class="stars" aria-hidden="true">
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+      <span class="star"></span>
+    </div>
+
+    <button class="sky-toggle" type="button" aria-label="Switch to day theme" hidden></button>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="../portfolio.html">A.Suman</a>
+      <button class="mobile-menu" type="button" aria-controls="primary-links" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>
+      <div class="nav-links" id="primary-links">
+        <a href="../about/">About</a>
+        <a href="./" aria-current="page">Projects</a>
+        <a href="../social/">Socials</a>
+        <a href="../contact/">Contact</a>
+      </div>
+      <button class="theme-toggle" type="button" aria-label="Switch to day theme" hidden>
+        <span class="theme-icon" aria-hidden="true">☾</span>
+      </button>
+    </nav>
+
+    <button class="ambient-player" type="button" aria-pressed="false" aria-label="Play ambient sound" title="Play ambient sound. Drag sideways to adjust volume.">
+      <span class="ambient-disc" aria-hidden="true"></span><span class="ambient-label" aria-hidden="true">Sound</span>
+    </button>
+
+    <h1 class="wordmark">A.Suman</h1>
+    <img class="portrait" src="../portrait.png" alt="A.Suman portrait">
+
+  </main>
+
+  <section class="scene-section scene-content projects-scene" aria-label="Projects">
+    <button type="button" class="project-tile project-tile--center" data-project="portfolio-project" aria-pressed="false">
+      <span class="project-mark" aria-hidden="true">&lt;/&gt;</span><span>Portfolio</span>
+    </button>
+    <button type="button" class="project-tile project-tile--left" data-project="hardware-iot-project" aria-pressed="false">
+      <span class="project-mark" aria-hidden="true">
+        <svg class="arduino-mark" viewBox="0 0 80 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M40 24C30 12 27 8 19 8 9.6 8 3 15 3 24s6.6 16 16 16c8 0 12-4 21-16S53 8 61 8c9.4 0 16 7 16 16s-6.6 16-16 16c-8 0-12-4-21-16Z"/>
+          <path d="M14 24h10m32 0h10m-5-5v10"/>
+        </svg>
+      </span><span>Hardware &amp; IoT</span>
+    </button>
+    <button type="button" class="project-tile project-tile--right" data-project="next-project" aria-pressed="false">
+      <span class="project-mark" aria-hidden="true">◇</span><span>Next project</span>
+    </button>
+
+    <div class="projects-selection" hidden>
+      <div class="project-detail-bar">
+        <div class="project-detail-copy" aria-live="polite"></div>
+        <button class="project-close" type="button" aria-label="Close project">×</button>
+      </div>
+    </div>
+
+  <template id="portfolio-project">
+      <h2 id="project-title">Interactive portfolio</h2>
+      <p>A single-screen portfolio with illustrated day and night scenes, a portrait selector and animated navigation.</p>
+      <a class="project-action" href="../portfolio.html">Visit portfolio ↗</a>
+    </template>
+    <template id="hardware-iot-project">
+      <h2 id="project-title">Hardware &amp; IoT</h2>
+      <p>Add your Arduino or IoT project, including the board, sensors, and what it does.</p>
+    </template>
+    <template id="next-project">
+      <h2 id="project-title">Next project</h2>
+      <p>Add a project name, a screenshot, and a link to the demo or source code.</p>
+    </template>
+
+    <div class="socials-actions">
+      <a class="socials-close" href="../portfolio.html"><span aria-hidden="true">×</span> Close</a>
+    </div>
+  </section>
+</body>
+</html>
