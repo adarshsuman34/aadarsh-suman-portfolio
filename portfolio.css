@@ -414,11 +414,11 @@ button {
 
 .project-preview {
   min-height: 8rem;
-  background: #10213a url("Night%20theme.png") center / cover;
+  background: #10213a url("Night%20theme.webp") center / cover;
 }
 
 [data-theme="day"] .project-preview {
-  background-image: url("Day%20theme.png");
+  background-image: url("Day%20theme.webp");
 }
 
 .project-copy {
@@ -1006,7 +1006,7 @@ button {
 .scene-page--projects[data-project-tone] .project-tile--center { top: 30%; }
 .project-tile { transition: scale 180ms ease, top 240ms ease; }
 
-.ambient-player {
+.music-player {
   position: absolute;
   z-index: 2;
   top: clamp(.65rem,3.3dvh,2rem);
@@ -1022,7 +1022,7 @@ button {
   touch-action: none;
   cursor: pointer;
 }
-.ambient-disc {
+.music-disc {
   display: block;
   width: clamp(2.65rem,4.55vw,4.4rem);
   aspect-ratio: 1;
@@ -1033,11 +1033,11 @@ button {
     repeating-radial-gradient(circle,#ffffff16 0 1px,transparent 2px 4px),
     conic-gradient(from 17deg,#142641,#3d5879,#101d34,#486581,#142641);
   box-shadow: 0 .3rem .9rem #030e24a0;
-  animation: ambient-spin 4s linear infinite paused;
+  animation: music-spin 4s linear infinite paused;
 }
-.ambient-player[aria-pressed="true"] .ambient-disc { animation-play-state: running; }
-.ambient-label { font: 650 .7rem/1.2 system-ui,sans-serif; text-shadow: 0 1px 4px #07142b; }
-@keyframes ambient-spin { to { rotate: 360deg; } }
+.music-player[aria-pressed="true"] .music-disc { animation-play-state: running; }
+.music-label { font: 650 .7rem/1.2 system-ui,sans-serif; text-shadow: 0 1px 4px #07142b; }
+@keyframes music-spin { to { rotate: 360deg; } }
 @media (max-width: 760px) {
   .contact-address { display: flex; flex-direction: column; align-items: center; gap: .1em; }
   .contact-address span:first-child, .contact-address span:last-child { font-size: clamp(1.7rem,8vw,3rem); }
@@ -1046,10 +1046,10 @@ button {
 @media (max-width: 620px) {
   .scene-page--projects[data-project-tone] .project-tile--center { top: 41%; }
   .scene-page--about .portrait, .scene-page--contact .portrait { width: min(105vw,58dvh); }
-  .ambient-player { right: .65rem; }
+  .music-player { right: .65rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ambient-disc { animation: none; }
+  .music-disc { animation: none; }
   .project-tile { transition: none; }
 }
 

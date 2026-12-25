@@ -1,3 +1,6 @@
+// Every page loads this script from the site root, so shared files resolve from here.
+const siteRoot = document.currentScript.src;
+
 try {
   if (localStorage.getItem("portfolio-theme") === "day") {
     document.documentElement.dataset.theme = "day";
@@ -177,84 +180,61 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const ambientPlayer = document.querySelector(".ambient-player");
-  if (ambientPlayer) {
-    const label = ambientPlayer.querySelector(".ambient-label");
-    let audio;
-    let loop;
-    let gain;
-    let volume = 0.35;
+  const musicPlayer = document.querySelector(".music-player");
+  if (musicPlayer) {
+    const label = musicPlayer.querySelector(".music-label");
+    const song = new Audio(new URL("beat.mp3", siteRoot).href);
+    song.preload = "none";
+    song.loop = true;
+    song.volume = 0.6;
     let pointerStart;
     let skipPointerClick = false;
 
-    function ambientTrack() {
-      const rate = audio.sampleRate;
-      const track = audio.createBuffer(1, rate * 12, rate);
-      const samples = track.getChannelData(0);
-      // A quiet four-chord loop, generated here without external audio assets.
-      const chords = [[48,55,59,64],[45,52,60,64],[41,48,57,60],[43,50,57,62]];
-      chords.forEach((notes, chord) => {
-        notes.forEach((note, voice) => {
-          const frequency = 440 * 2 ** ((note - 69) / 12);
-          const start = Math.floor((chord * 3 + voice * .11) * rate);
-          const count = Math.min(Math.floor(rate * (2.9 - voice * .11)), samples.length - start);
-          for (let sample = 0; sample < count; sample++) {
-            const t = sample / rate;
-            const envelope = Math.min(1, t * 3, (count - sample) / (rate * .65)) * Math.exp(-.43 * t);
-            const phase = 2 * Math.PI * frequency * t;
-            samples[start + sample] += envelope * (.053 * Math.sin(phase) + .012 * Math.sin(phase * 2));
-          }
-        });
-      });
-      return track;
+    function renderMusic() {
+      const playing = !song.paused;
+      const action = playing ? "Pause music" : "Play music";
+      musicPlayer.setAttribute("aria-pressed", String(playing));
+      musicPlayer.setAttribute("aria-label", action);
+      musicPlayer.title = action + ". Drag sideways to adjust volume.";
+      label.textContent = playing ? "Playing" : song.error ? "Music unavailable" : "Music";
     }
 
     function setVolume(value) {
-      volume = Math.max(.05, Math.min(.85, value));
-      if (gain) gain.gain.setTargetAtTime(volume, audio.currentTime, .05);
+      song.volume = Math.max(.05, Math.min(1, value));
     }
 
-    async function setAmbient(playing) {
+    async function toggleMusic() {
+      if (!song.paused) {
+        song.pause();
+        return;
+      }
       try {
-        if (playing) {
-          audio ??= new AudioContext();
-          await audio.resume();
-          if (loop) return;
-          gain = audio.createGain();
-          gain.gain.value = volume;
-          gain.connect(audio.destination);
-          loop = audio.createBufferSource();
-          loop.buffer = ambientTrack();
-          loop.loop = true;
-          loop.connect(gain);
-          loop.start();
-        } else if (loop) {
-          loop.stop();
-          loop.disconnect();
-          gain.disconnect();
-          loop = undefined;
-        }
-        ambientPlayer.setAttribute("aria-pressed", String(!!loop));
-        ambientPlayer.setAttribute("aria-label", loop ? "Pause ambient sound" : "Play ambient sound");
-        label.textContent = loop ? "Playing" : "Sound";
-      } catch {
-        label.textContent = "Sound unavailable";
+        await song.play();
+      } catch (error) {
+        // Pausing before the song has loaded also rejects play().
+        if (error.name === "AbortError") return;
+        song.pause();
+        renderMusic();
       }
     }
 
-    ambientPlayer.addEventListener("click", () => {
+    song.addEventListener("play", renderMusic);
+    song.addEventListener("pause", renderMusic);
+    renderMusic();
+
+    musicPlayer.addEventListener("click", () => {
       if (skipPointerClick) {
         skipPointerClick = false;
         return;
       }
-      void setAmbient(!loop);
+      void toggleMusic();
     });
-    ambientPlayer.addEventListener("pointerdown", event => {
+    musicPlayer.addEventListener("pointerdown", event => {
       skipPointerClick = false;
-      pointerStart = { x: event.clientX, y: event.clientY, volume };
-      ambientPlayer.setPointerCapture(event.pointerId);
+      pointerStart = { x: event.clientX, y: event.clientY, volume: song.volume };
+      musicPlayer.setPointerCapture(event.pointerId);
     });
-    ambientPlayer.addEventListener("pointermove", event => {
+    musicPlayer.addEventListener("pointermove", event => {
       if (!pointerStart) return;
       const dx = event.clientX - pointerStart.x;
       const dy = event.clientY - pointerStart.y;
@@ -263,20 +243,14 @@ document.addEventListener("DOMContentLoaded", () => {
         skipPointerClick = true;
       }
     });
-    ambientPlayer.addEventListener("pointerup", event => {
-      if (pointerStart && event.clientY - pointerStart.y > 25) {
-        skipPointerClick = true;
-        void setAmbient(true);
-      }
-      pointerStart = undefined;
-    });
-    ambientPlayer.addEventListener("pointercancel", () => { pointerStart = undefined; skipPointerClick = false; });
-    ambientPlayer.addEventListener("keydown", event => {
+    musicPlayer.addEventListener("pointerup", () => { pointerStart = undefined; });
+    musicPlayer.addEventListener("pointercancel", () => { pointerStart = undefined; skipPointerClick = false; });
+    musicPlayer.addEventListener("keydown", event => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
-      setVolume(volume + (event.key === "ArrowRight" ? .08 : -.08));
+      setVolume(song.volume + (event.key === "ArrowRight" ? .08 : -.08));
     });
-    window.addEventListener("pagehide", () => { if (loop) void setAmbient(false); });
+    window.addEventListener("pagehide", () => song.pause());
   }
 
   const mobileMenu = document.querySelector(".mobile-menu");
@@ -316,7 +290,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const portraitStage = hero.querySelector(".portrait-stage");
-  const portraitFiles = ["portrait.png", "portrait-sunglasses.png", "portrait-monochrome.png"];
+  const portraitFiles = ["portrait.webp", "portrait-sunglasses.webp", "portrait-monochrome.webp"];
   let initialLook = 0;
   try {
     const saved = Number(localStorage.getItem("portfolio-portrait"));
