@@ -9,6 +9,27 @@ try {
   // The theme still works when browser storage is unavailable.
 }
 
+const pictureWidths = {
+  day: [1280, 1793],
+  portrait: [840, 1254],
+  "portrait-sunglasses": [840, 1254],
+  "portrait-monochrome": [840, 1254],
+};
+
+// Point an <img> inside a <picture> at one of the pictures in images/.
+function showPicture(image, name) {
+  const files = type => pictureWidths[name]
+    .map(width => `${new URL(`images/${name}-${width}.${type}`, siteRoot).href} ${width}w`).join(", ");
+  image.parentElement.querySelector("source").srcset = files("avif");
+  image.srcset = files("webp");
+}
+
+// On slow or metered connections, fetch extra pictures only when they are asked for.
+function savesData() {
+  const connection = navigator.connection;
+  return !!connection && (connection.saveData || /2g|3g/.test(connection.effectiveType));
+}
+
 function afterLoad(task) {
   if (document.readyState === "complete") setTimeout(task, 200);
   else window.addEventListener("load", () => setTimeout(task, 200), { once: true });
@@ -48,9 +69,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const width = image.clientWidth;
     const height = image.clientHeight;
-    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-    const renderedWidth = image.naturalWidth * scale;
-    const renderedHeight = image.naturalHeight * scale;
+    const cover = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+    const renderedWidth = image.naturalWidth * cover;
+    const renderedHeight = image.naturalHeight * cover;
+    // Sun and cover sizes were measured on the full-size day picture.
+    const scale = renderedWidth / 1793;
     const [offsetX, offsetY] = getComputedStyle(image).objectPosition
       .split(" ").map(value => parseFloat(value) / 100);
 
@@ -87,8 +110,17 @@ document.addEventListener("DOMContentLoaded", () => {
     skyToggle.hidden = false;
   }
 
+  let dayRequested = false;
+  function loadDayScene() {
+    if (dayRequested) return;
+    dayRequested = true;
+    showPicture(scenes.day.image, "day");
+    showPicture(sunsetCover, "day");
+  }
+
   function renderTheme(theme) {
     const isDay = theme === "day";
+    if (isDay) loadDayScene();
     root.dataset.theme = theme;
     const action = isDay ? "Switch to night theme" : "Switch to day theme";
     themeToggle.setAttribute("aria-label", action);
@@ -305,12 +337,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const portraitStage = hero.querySelector(".portrait-stage");
-  const portraitFiles = ["portrait.webp", "portrait-sunglasses.webp", "portrait-monochrome.webp"]
-    .map(file => new URL(file, siteRoot).href);
+  const portraitNames = ["portrait", "portrait-sunglasses", "portrait-monochrome"];
   let initialLook = 0;
   try {
     const saved = Number(localStorage.getItem("portfolio-portrait"));
-    if (Number.isInteger(saved) && portraitFiles[saved]) initialLook = saved;
+    if (Number.isInteger(saved) && portraitNames[saved]) initialLook = saved;
   } catch {
     // Browser storage can be unavailable in private or local-file contexts.
   }
@@ -329,7 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!portraitStage && initialLook) {
     const sectionPortrait = hero.querySelector(".portrait");
-    if (sectionPortrait) sectionPortrait.src = portraitFiles[initialLook];
+    if (sectionPortrait) showPicture(sectionPortrait, portraitNames[initialLook]);
     styleWordmarkForLook(initialLook);
   }
 
@@ -399,39 +430,48 @@ document.addEventListener("DOMContentLoaded", () => {
     trigger.addEventListener("click", () => {
       showPortraitHints();
       dismissAfterExit();
-      playPortraitMotion(portraitFiles[look]);
+      void playPortraitMotion();
     });
 
     // Decoded copies stay referenced here so the browser does not decode them mid-animation.
     const readyPortraits = new Map();
-    function readyPortrait(source) {
-      if (!readyPortraits.has(source)) {
-        const image = new Image();
-        image.src = source;
-        readyPortraits.set(source, image);
+    function readyPortrait(index) {
+      if (!readyPortraits.has(index)) {
+        const image = portrait.parentElement.cloneNode(true).querySelector("img");
+        showPicture(image, portraitNames[index]);
+        readyPortraits.set(index, image);
       }
-      return readyPortraits.get(source).decode().catch(() => {});
+      return readyPortraits.get(index).decode().catch(() => {});
     }
 
-    function applyPortrait(source) {
-      portrait.src = source;
+    let shownLook = 0;
+    function applyPortrait() {
+      if (shownLook !== look) showPicture(portrait, portraitNames[look]);
+      shownLook = look;
       styleWordmarkForLook(look);
     }
 
-    function playPortraitMotion(source) {
+    async function playPortraitMotion() {
       clearTimeout(swapTimer);
+      if (shownLook !== look) {
+        // Keep the current portrait on screen until the next one has arrived.
+        const wanted = look;
+        await readyPortrait(wanted);
+        if (look !== wanted) return;
+        clearTimeout(swapTimer);
+      }
       portraitMotion?.cancel();
       titleMotion?.cancel();
       if (reduceMotion.matches) {
-        applyPortrait(source);
+        applyPortrait();
         return;
       }
-      if (portrait.src !== source) {
+      if (shownLook !== look) {
         const swapAt = 190;
         titleMotion = wordmark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 98, fill: "forwards" });
         swapTimer = setTimeout(() => {
           titleMotion.cancel();
-          applyPortrait(source);
+          applyPortrait();
           playWordmarkMotion();
           titleMotion.currentTime = swapAt;
         }, swapAt);
@@ -500,20 +540,22 @@ document.addEventListener("DOMContentLoaded", () => {
         button.setAttribute("aria-pressed", String(position === look));
       }
       const current = lookButtons[look];
-      const source = portraitFiles[look];
       lookLabel.textContent = current.getAttribute("aria-label");
       if (animated) {
         try { localStorage.setItem("portfolio-portrait", String(look)); } catch {}
-        playPortraitMotion(source);
+        void playPortraitMotion();
       } else {
-        applyPortrait(source);
+        applyPortrait();
       }
     }
 
     if (initialLook) changeLook(initialLook, false);
     // Fetch and decode the other portraits once the page has settled, so switching is instant.
-    afterLoad(() => portraitFiles.forEach(file => void readyPortrait(file)));
-    lookButtons.forEach((button, index) => button.addEventListener("click", () => changeLook(index)));
+    afterLoad(() => { if (!savesData()) portraitNames.forEach((_, index) => void readyPortrait(index)); });
+    lookButtons.forEach((button, index) => {
+      button.addEventListener("pointerenter", () => void readyPortrait(index));
+      button.addEventListener("click", () => changeLook(index));
+    });
     dial.addEventListener("keydown", event => {
       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
       event.preventDefault();
@@ -631,6 +673,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  themeToggle.addEventListener("click", switchTheme);
-  skyToggle.addEventListener("click", switchTheme);
+  for (const toggle of [themeToggle, skyToggle]) {
+    toggle.addEventListener("pointerenter", loadDayScene);
+    toggle.addEventListener("focus", loadDayScene);
+    toggle.addEventListener("click", switchTheme);
+  }
+  afterLoad(() => { if (!savesData()) loadDayScene(); });
 });

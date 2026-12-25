@@ -85,6 +85,15 @@ button {
   object-position: 52% 30%;
 }
 
+/* Tiny blurred previews, visible until the real backgrounds arrive. */
+picture { display: contents; }
+source { display: none; }
+.scene--night { background: url("data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAADwBQCdASogABIAPt1grE8opSSiKAqpEBuJYgCxHzLpHsAeoAAlAbxwHtoJ8Ref1GX/9FF00kLTsAD+6iueWyI0hxVz9R1iYqsGSIAMITn3Fqc6nxzuBfa/P4T+EWoWfDlL6GOkTj4jYent9lp6YdaUTEIrX1R5An/hMMYCjFpyapdM5WrFbVqyIT+KAQFlSbiDM2jQgv0Ek6bychXNEAVCY2FzuwuzUah6XkesWB2YktQFqU5JVVCUbAAIAA==") 52% 30% / cover; }
+.scene--day { background: url("data:image/webp;base64,UklGRvYAAABXRUJQVlA4IOoAAACQBQCdASogABIAPt1kqE2opiOiMBgIARAbiWwAv1gl6nNGFdqfvatoUiTICLlTRMhk1vL72AD7+OuvE+qHEiGiH0qUAi6mju3MEBZcxYGcRppYzlDFYaJRDVK6zrICBDMVUAwhGxmtqEzQuavreqqj/qrWyYbpBztW2UZPihS1+bN2Dvv278i98bXTsYpAcfEuE2ZX0k71QZVoKQduWN/SWep8bwykOcgM36Z/o8bxt10t+Pqq+T8KExXOSMin/uj0aIU3tgVTgTvxSOWRSA0RJUjuwon5fyCB74c/bomQiyXnxAWMiAVIAAA=") 52% 30% / cover; }
+@media (max-aspect-ratio: 3/2) {
+  .scene--night, .scene--day { background-position: 84% 20%; }
+}
+
 .sunset {
   position: absolute;
   z-index: -1;
@@ -414,11 +423,11 @@ button {
 
 .project-preview {
   min-height: 8rem;
-  background: #10213a url("night-theme.webp") center / cover;
+  background: #10213a url("images/night-1280.webp") center / cover;
 }
 
 [data-theme="day"] .project-preview {
-  background-image: url("day-theme.webp");
+  background-image: url("images/day-1280.webp");
 }
 
 .project-copy {
