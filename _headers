@@ -1,0 +1,26 @@
+# Pictures and music rarely change: reuse them for a week, then refresh in the background.
+# If you replace one, give it a new file name so visitors get it straight away.
+/day-theme.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/night-theme.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/portrait-monochrome-thumb.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/portrait-monochrome.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/portrait-sunglasses-thumb.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/portrait-sunglasses.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/portrait-thumb.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/portrait.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/beat.mp3
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+# Links to these carry a ?v= tag. Change the tag whenever you edit them.
+/portfolio.css
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/portfolio.js
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

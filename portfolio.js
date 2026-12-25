@@ -9,6 +9,21 @@ try {
   // The theme still works when browser storage is unavailable.
 }
 
+function afterLoad(task) {
+  if (document.readyState === "complete") setTimeout(task, 200);
+  else window.addEventListener("load", () => setTimeout(task, 200), { once: true });
+}
+
+// Let supporting browsers fetch a page as soon as the visitor points at its link.
+if (HTMLScriptElement.supports?.("speculationrules")) {
+  const rules = document.createElement("script");
+  rules.type = "speculationrules";
+  rules.textContent = JSON.stringify({
+    prefetch: [{ where: { href_matches: "/*" }, eagerness: "moderate" }],
+  });
+  document.head.append(rules);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const root = document.documentElement;
   const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -290,7 +305,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const portraitStage = hero.querySelector(".portrait-stage");
-  const portraitFiles = ["portrait.webp", "portrait-sunglasses.webp", "portrait-monochrome.webp"];
+  const portraitFiles = ["portrait.webp", "portrait-sunglasses.webp", "portrait-monochrome.webp"]
+    .map(file => new URL(file, siteRoot).href);
   let initialLook = 0;
   try {
     const saved = Number(localStorage.getItem("portfolio-portrait"));
@@ -313,7 +329,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!portraitStage && initialLook) {
     const sectionPortrait = hero.querySelector(".portrait");
-    if (sectionPortrait) sectionPortrait.src = new URL(portraitFiles[initialLook], sectionPortrait.src).href;
+    if (sectionPortrait) sectionPortrait.src = portraitFiles[initialLook];
     styleWordmarkForLook(initialLook);
   }
 
@@ -383,8 +399,19 @@ document.addEventListener("DOMContentLoaded", () => {
     trigger.addEventListener("click", () => {
       showPortraitHints();
       dismissAfterExit();
-      playPortraitMotion(lookButtons[look].querySelector("img").src);
+      playPortraitMotion(portraitFiles[look]);
     });
+
+    // Decoded copies stay referenced here so the browser does not decode them mid-animation.
+    const readyPortraits = new Map();
+    function readyPortrait(source) {
+      if (!readyPortraits.has(source)) {
+        const image = new Image();
+        image.src = source;
+        readyPortraits.set(source, image);
+      }
+      return readyPortraits.get(source).decode().catch(() => {});
+    }
 
     function applyPortrait(source) {
       portrait.src = source;
@@ -413,10 +440,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       portraitMotion = portrait.animate([
-        { opacity: 1, filter: "blur(0px)", scale: 1, offset: 0 },
-        { opacity: 0.35, filter: "blur(5px)", scale: 0.99, offset: 0.39 },
-        { opacity: 0.78, filter: "blur(2px)", scale: 1.004, offset: 0.66 },
-        { opacity: 1, filter: "blur(0px)", scale: 1, offset: 1 },
+        { opacity: 1, scale: 1, offset: 0 },
+        { opacity: 0.35, scale: 0.99, offset: 0.39 },
+        { opacity: 0.78, scale: 1.004, offset: 0.66 },
+        { opacity: 1, scale: 1, offset: 1 },
       ], { duration: 490, easing: "ease-in-out" });
     }
 
@@ -473,7 +500,7 @@ document.addEventListener("DOMContentLoaded", () => {
         button.setAttribute("aria-pressed", String(position === look));
       }
       const current = lookButtons[look];
-      const source = current.querySelector("img").src;
+      const source = portraitFiles[look];
       lookLabel.textContent = current.getAttribute("aria-label");
       if (animated) {
         try { localStorage.setItem("portfolio-portrait", String(look)); } catch {}
@@ -484,6 +511,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (initialLook) changeLook(initialLook, false);
+    // Fetch and decode the other portraits once the page has settled, so switching is instant.
+    afterLoad(() => portraitFiles.forEach(file => void readyPortrait(file)));
     lookButtons.forEach((button, index) => button.addEventListener("click", () => changeLook(index)));
     dial.addEventListener("keydown", event => {
       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;

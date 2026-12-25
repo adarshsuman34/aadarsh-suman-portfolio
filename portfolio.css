@@ -414,11 +414,11 @@ button {
 
 .project-preview {
   min-height: 8rem;
-  background: #10213a url("Night%20theme.webp") center / cover;
+  background: #10213a url("night-theme.webp") center / cover;
 }
 
 [data-theme="day"] .project-preview {
-  background-image: url("Day%20theme.webp");
+  background-image: url("day-theme.webp");
 }
 
 .project-copy {
